@@ -1,0 +1,41 @@
+name: Build firmware
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check web UI syntax
+        run: node --check web/app.js
+
+      - name: Build with ESP-IDF
+        uses: espressif/esp-idf-ci-action@v1
+        with:
+          esp_idf_version: v5.5.6
+          target: esp32s3
+          command: >-
+            idf.py build &&
+            cd build &&
+            python -m esptool --chip esp32s3 merge_bin -o esp32wol-full.bin @flash_args
+
+      - name: Upload firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: esp32wol-firmware
+          path: |
+            build/esp32wol-full.bin
+            build/esp32wol.bin
+            build/bootloader/bootloader.bin
+            build/partition_table/partition-table.bin
+            build/ota_data_initial.bin
+            build/flash_args
+          if-no-files-found: error

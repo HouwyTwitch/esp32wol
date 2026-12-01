@@ -1,0 +1,52 @@
+menu "ESP32 WOL Gateway"
+
+    config WOL_DEFAULT_HOSTNAME
+        string "Default hostname"
+        default "esp32-wol"
+        help
+            Hostname used on the LAN (DHCP, mDNS <name>.local) and on the
+            tailnet until it is changed in the web UI.
+
+    config WOL_SETUP_AP_PREFIX
+        string "Setup access point SSID prefix"
+        default "ESP32-WOL"
+        help
+            The setup / recovery access point is called <prefix>-XXXX, where
+            XXXX are the last bytes of the MAC address.
+
+    config WOL_LED_GPIO
+        int "WS2812 status LED GPIO"
+        default 21
+        help
+            GPIO21 on the Waveshare ESP32-S3-Zero. Set to -1 to disable.
+
+    config WOL_LED_RGB_ORDER
+        bool "LED uses RGB order (instead of GRB)"
+        default y
+        help
+            The WS2812 clone on ESP32-S3-Zero boards is wired as RGB on most
+            batches. If red and green are swapped, toggle this option.
+
+    config WOL_BUTTON_GPIO
+        int "Button GPIO (BOOT)"
+        default 0
+        help
+            Hold 3 s: start the recovery access point for 10 minutes.
+            Hold 10 s: factory reset.
+
+    config WOL_STA_FALLBACK_S
+        int "Seconds without WiFi before the recovery AP starts"
+        default 90
+        range 20 3600
+
+    config WOL_PBKDF2_ITERATIONS
+        int "PBKDF2-SHA256 iterations for the admin password"
+        default 10000
+        range 1000 200000
+
+    config WOL_MAX_DEVICES
+        int "Maximum number of saved devices"
+        default 48
+        range 4 128
+
+endmenu

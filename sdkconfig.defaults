@@ -1,0 +1,55 @@
+# ---------------------------------------------------------------------------
+# Waveshare ESP32-S3-Zero (ESP32-S3FH4R2: 4 MB flash, 2 MB quad PSRAM)
+# Applied only when `sdkconfig` is created: after editing, delete `sdkconfig`
+# (or run `idf.py fullclean`).
+# ---------------------------------------------------------------------------
+CONFIG_IDF_TARGET="esp32s3"
+
+# Flash / partitions
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+CONFIG_COMPILER_OPTIMIZATION_SIZE=y
+
+# A new firmware boots as "pending"; the app confirms it once it is healthy,
+# otherwise the bootloader rolls back to the previous image.
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
+
+# PSRAM (MicroLink keeps its map/JSON buffers there)
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_QUAD=y
+CONFIG_SPIRAM_SPEED_80M=y
+CONFIG_SPIRAM_USE_MALLOC=y
+CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP=y
+
+# CPU / RTOS
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
+CONFIG_FREERTOS_HZ=1000
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192
+
+# The USB-C port is the chip's native USB (no USB-UART bridge on the board)
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+
+# Networking: MicroLink + HTTP server + scanner need more sockets
+# (MicroLink's cellular AT bridge would need <= 22; cellular is not used here)
+CONFIG_LWIP_MAX_SOCKETS=32
+CONFIG_LWIP_SO_REUSE=y
+CONFIG_HTTPD_MAX_REQ_HDR_LEN=2048
+CONFIG_HTTPD_MAX_URI_LEN=512
+CONFIG_HTTPD_PURGE_BUF_LEN=128
+
+# Tailscale (MicroLink)
+# Home DERP relay region: 4 = Frankfurt (14 = Amsterdam, 18 = Paris, 9 = Dallas)
+CONFIG_ML_DERP_REGION=4
+CONFIG_ML_MAX_PEERS=32
+CONFIG_ML_H2_BUFFER_SIZE_KB=256
+CONFIG_ML_JSON_BUFFER_SIZE_KB=256
+# Our firmware confirms OTA images itself: WOL on the LAN must keep working
+# even when the tailnet is unreachable.
+CONFIG_ML_OTA_ROLLBACK=n
+CONFIG_ML_ENABLE_CONFIG_HTTPD=n
+# TLS buffers of the control/DERP connections go to PSRAM (saves ~40 KB of internal RAM)
+CONFIG_MBEDTLS_EXTERNAL_MEM_ALLOC=y
+
+# Logging
+CONFIG_LOG_DEFAULT_LEVEL_INFO=y

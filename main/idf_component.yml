@@ -1,0 +1,8 @@
+dependencies:
+  idf: ">=5.3"
+  # Tailscale-compatible client (ts2021 control, WireGuard, DERP, DISCO)
+  camm2325/microlink: "^2.3.0"
+  # WS2812 status LED on GPIO21
+  espressif/led_strip: "^3.0.0"
+  # <hostname>.local on the LAN
+  espressif/mdns: "^1.8.0"
